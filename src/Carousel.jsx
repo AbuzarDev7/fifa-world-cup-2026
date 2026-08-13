@@ -79,9 +79,9 @@ function drawTeamCanvas(imgOrNull) {
   return texture
 }
 
-const RADIUS = 5.6
-const CARD_W = 1.7
-const CARD_H = 1.0625
+const RADIUS = 5.0
+const CARD_W = 1.5
+const CARD_H = 1.0
 
 export default function Carousel({ setActiveIndex }) {
   const group = useRef()
