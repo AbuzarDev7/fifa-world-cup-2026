@@ -63,7 +63,7 @@ function App() {
     <>
       {/* 3D Canvas Layer */}
       <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}>
-        <Canvas camera={{ position: [0, 0, 7.5], fov: 45 }}>
+        <Canvas camera={{ position: [0, 0, 10.0], fov: 45 }}>
           <Suspense fallback={null}>
             <Scene setActiveIndex={setActiveIndex} />
           </Suspense>

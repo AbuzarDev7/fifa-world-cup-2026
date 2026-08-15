@@ -1,8 +1,110 @@
 import React, { useRef, useState, useEffect } from 'react'
-import { useFrame } from '@react-three/fiber'
-import { useScroll } from '@react-three/drei'
+import { useFrame, extend } from '@react-three/fiber'
+import { useScroll, shaderMaterial } from '@react-three/drei'
 import * as THREE from 'three'
 import { worldCupData } from './worldCupData'
+
+// Local high quality historic World Cup images
+import img1930 from './1930.webp'
+import img1934 from './Italy-line-up-before-the-1934-FIFA-World-Cup-final.webp'
+import img1938 from './GettyImages-3381345.jpg.webp'
+import img1950 from './1950.jpg'
+import img1958 from './1958.jpg'
+
+// Custom WebGL Water Ripple & Refraction Shader Material
+const CardWaterMaterial = shaderMaterial(
+  {
+    uTexture: null,
+    uTime: 0,
+    uHover: 0,
+    uOpacity: 1.0,
+  },
+  // Vertex Shader: 3D liquid wave surface displacement
+  /* glsl */ `
+    varying vec2 vUv;
+    varying vec3 vNormal;
+    uniform float uTime;
+    uniform float uHover;
+
+    void main() {
+      vUv = uv;
+      vNormal = normal;
+      vec3 pos = position;
+
+      // 3D liquid wave displacement
+      float wave1 = sin(pos.x * 6.0 + pos.y * 4.0 + uTime * 2.5) * 0.025;
+      float wave2 = cos(pos.x * 4.0 - pos.y * 5.0 + uTime * 1.8) * 0.02;
+      float hoverWave = sin(length(pos.xy) * 12.0 - uTime * 5.0) * 0.04 * uHover;
+
+      pos.z += wave1 + wave2 + hoverWave;
+
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+    }
+  `,
+  // Fragment Shader: Water refraction distortion, caustics, and chromatic aberration
+  /* glsl */ `
+    varying vec2 vUv;
+    uniform sampler2D uTexture;
+    uniform float uTime;
+    uniform float uHover;
+    uniform float uOpacity;
+
+    void main() {
+      vec2 uv = vUv;
+
+      // Dynamic liquid water refraction UV distortion
+      float waveX = sin(uv.y * 16.0 + uTime * 2.4) * 0.012;
+      float waveY = cos(uv.x * 16.0 + uTime * 2.0) * 0.012;
+
+      // Concentric mouse hover ripples
+      vec2 center = vec2(0.5);
+      float dist = length(uv - center);
+      float ripple = sin(dist * 35.0 - uTime * 6.0) * 0.022 * uHover;
+
+      vec2 distortedUv = clamp(uv + vec2(waveX + ripple, waveY + ripple), 0.0, 1.0);
+
+      // Chromatic Aberration in water refraction
+      float ca = 0.004 + 0.007 * uHover;
+      float r = texture2D(uTexture, distortedUv + vec2(ca, 0.0)).r;
+      float g = texture2D(uTexture, distortedUv).g;
+      float b = texture2D(uTexture, distortedUv - vec2(ca, 0.0)).b;
+      vec4 texColor = vec4(r, g, b, 1.0);
+
+      // Water Surface Caustics / Sun Shimmer lines
+      float caustic = sin((distortedUv.x * 14.0 + distortedUv.y * 10.0) + uTime * 3.0) 
+                    * cos((distortedUv.x * 10.0 - distortedUv.y * 14.0) - uTime * 2.2);
+      caustic = smoothstep(0.3, 0.85, caustic) * 0.3;
+
+      // Water sheen specular highlight (cyan/blue shimmer tint)
+      vec3 waterShimmer = vec3(0.2, 0.7, 1.0) * caustic * (0.8 + uHover * 0.6);
+
+      vec3 finalColor = texColor.rgb + waterShimmer;
+
+      gl_FragColor = vec4(finalColor, uOpacity);
+    }
+  `
+)
+
+extend({ CardWaterMaterial })
+
+// Custom specific photos per World Cup year
+const yearPhotoMap = {
+  '1930': img1930,
+  '1934': img1934,
+  '1938': img1938,
+  '1950': img1950,
+  '1954': 'https://images.unsplash.com/photo-1518091043644-c1d4457512c6?w=800&auto=format&fit=crop&q=80',
+  '1958': img1958,
+}
+
+const localFallbackMap = {
+  '1930': img1930,
+  '1934': img1934,
+  '1938': img1938,
+  '1950': img1950,
+  '1954': img1934,
+  '1958': img1958,
+}
 
 // Curated high quality football team match & celebration photos
 const teamPhotoMap = {
@@ -79,9 +181,10 @@ function drawTeamCanvas(imgOrNull) {
   return texture
 }
 
-const RADIUS = 5.0
-const CARD_W = 1.5
-const CARD_H = 1.0
+const RADIUS = 7.5
+const CARD_W = 1.0
+const CARD_H = 0.68
+const textureLoader = new THREE.TextureLoader()
 
 export default function Carousel({ setActiveIndex }) {
   const group = useRef()
@@ -142,32 +245,64 @@ export default function Carousel({ setActiveIndex }) {
 function CarouselCard({ item, position, rotation, index, groupRef, totalItems, scroll }) {
   const meshRef = useRef()
   const matRef = useRef()
-  const [texture, setTexture] = useState(() => drawTeamCanvas(null))
+  const [texture, setTexture] = useState(null)
   const [hovered, setHovered] = useState(false)
 
   useEffect(() => {
-    const winnerKey = (item.winner || '').toLowerCase()
-    let photoUrl = teamPhotoMap.default
-    for (const key in teamPhotoMap) {
-      if (winnerKey.includes(key)) {
-        photoUrl = teamPhotoMap[key]
-        break
+    let photoUrl = yearPhotoMap[item.year]
+    if (!photoUrl) {
+      const winnerKey = (item.winner || '').toLowerCase()
+      for (const key in teamPhotoMap) {
+        if (winnerKey.includes(key)) {
+          photoUrl = teamPhotoMap[key]
+          break
+        }
       }
     }
+    if (!photoUrl) photoUrl = teamPhotoMap.default
 
-    const img = new Image()
-    img.crossOrigin = 'Anonymous'
-    img.onload = () => {
-      setTexture(drawTeamCanvas(img))
+    const localAsset = localFallbackMap[item.year] || img1958 || img1930
+
+    function loadImage(url, isFallback = false) {
+      if (!url) {
+        setTexture(drawTeamCanvas(null))
+        return
+      }
+      const img = new Image()
+      if (typeof url === 'string' && (url.startsWith('http://') || url.startsWith('https://'))) {
+        img.crossOrigin = 'Anonymous'
+      }
+      img.onload = () => {
+        setTexture(drawTeamCanvas(img))
+      }
+      img.onerror = () => {
+        if (!isFallback && localAsset && localAsset !== url) {
+          loadImage(localAsset, true)
+        } else {
+          setTexture(drawTeamCanvas(null))
+        }
+      }
+      img.src = url
     }
-    img.onerror = () => {
-      // Safe fallback: retains stadium backdrop, 0% crash risk
-    }
-    img.src = photoUrl
-  }, [item.winner])
+
+    loadImage(photoUrl)
+  }, [item.year, item.winner])
 
   useFrame((state, delta) => {
     if (!meshRef.current || !groupRef.current) return
+
+    if (matRef.current) {
+      matRef.current.uTime = state.clock.getElapsedTime()
+      matRef.current.uHover = THREE.MathUtils.damp(
+        matRef.current.uHover || 0,
+        hovered ? 1.0 : 0.0,
+        8,
+        delta
+      )
+      if (texture) {
+        matRef.current.uTexture = texture
+      }
+    }
 
     const anglePerItem = (Math.PI * 2) / totalItems
     const itemAngle = (index / totalItems) * Math.PI * 2
@@ -179,27 +314,29 @@ function CarouselCard({ item, position, rotation, index, groupRef, totalItems, s
     if (diff < -Math.PI) diff += Math.PI * 2
 
     const distFromFront = Math.abs(diff)
-    const maxVisibleAngle = anglePerItem * 2.2
+    const maxVisibleAngle = anglePerItem * 1.6
 
     if (distFromFront > maxVisibleAngle) {
       meshRef.current.visible = false
     } else {
       meshRef.current.visible = true
 
-      // Lerp scale and opacity for depth effect
-      const t = Math.min(distFromFront / anglePerItem, 1)
-      const baseScale = THREE.MathUtils.lerp(1.0, 0.8, t)
+      // Scale & opacity lerp: center card is prominent, side cards shrink with clean gaps
+      const t = Math.min(distFromFront / anglePerItem, 1.0)
+      const curve = Math.pow(t, 0.7)
+      
+      const baseScale = THREE.MathUtils.lerp(1.3, 0.55, curve)
       const hoverBoost = hovered ? 1.06 : 1.0
       const targetW = CARD_W * baseScale * hoverBoost
       const targetH = CARD_H * baseScale * hoverBoost
-      const targetOpacity = THREE.MathUtils.lerp(1.0, 0.35, t)
+      const targetOpacity = THREE.MathUtils.lerp(1.0, 0.15, curve)
 
       meshRef.current.scale.x = THREE.MathUtils.damp(meshRef.current.scale.x, targetW / CARD_W, 8, delta)
       meshRef.current.scale.y = THREE.MathUtils.damp(meshRef.current.scale.y, targetH / CARD_H, 8, delta)
 
       if (matRef.current) {
-        matRef.current.opacity = THREE.MathUtils.damp(
-          matRef.current.opacity ?? 1,
+        matRef.current.uOpacity = THREE.MathUtils.damp(
+          matRef.current.uOpacity ?? 1,
           targetOpacity,
           8,
           delta
@@ -216,6 +353,8 @@ function CarouselCard({ item, position, rotation, index, groupRef, totalItems, s
     }
   }
 
+  const displayTexture = texture || drawTeamCanvas(null)
+
   return (
     <mesh
       ref={meshRef}
@@ -225,10 +364,10 @@ function CarouselCard({ item, position, rotation, index, groupRef, totalItems, s
       onPointerOver={() => setHovered(true)}
       onPointerOut={() => setHovered(false)}
     >
-      <planeGeometry args={[CARD_W, CARD_H]} />
-      <meshBasicMaterial
+      <planeGeometry args={[CARD_W, CARD_H, 32, 32]} />
+      <cardWaterMaterial
         ref={matRef}
-        map={texture}
+        uTexture={displayTexture}
         transparent={true}
         side={THREE.DoubleSide}
       />
