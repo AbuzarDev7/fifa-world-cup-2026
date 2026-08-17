@@ -10,6 +10,7 @@ import img1934 from './Italy-line-up-before-the-1934-FIFA-World-Cup-final.webp'
 import img1938 from './GettyImages-3381345.jpg.webp'
 import img1950 from './1950.jpg'
 import img1958 from './1958.jpg'
+import img1982 from './1982.jpg'
 
 // Custom WebGL Water Ripple & Refraction Shader Material
 const CardWaterMaterial = shaderMaterial(
@@ -93,17 +94,36 @@ const yearPhotoMap = {
   '1934': img1934,
   '1938': img1938,
   '1950': img1950,
-  '1954': 'https://images.unsplash.com/photo-1518091043644-c1d4457512c6?w=800&auto=format&fit=crop&q=80',
+  '1954': "https://imgs.search.brave.com/0m2l5G0Bv2xiwEuTXvyvna4UGBs1u40O-yGOA5ViSbA/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tZWRp/YS5nZXR0eWltYWdlcy5jb20vaWQvNTQ1/NzQzMDc3L3Bob3Rv/LzE5NTQtZmlmYS13/b3JsZC1jdXAtaW4t/c3dpdHplcmxhbmQt/bGluZS11cC1vZi10/aGUtZ2VybWFuLW5hdGlvbmFsLXRlYW0tYmVmb3JlLXRoZS1m/aW5hbC5qcGc_cz02MTJ4NjEyJnc9MCZr/PTIwJmM9RGNXMHF2/aXI4eTFfd19iQVky/eEJDSkt2ZmxmeXBR/WmNhUmMxMm5HdFp6/cz0",
   '1958': img1958,
-}
+  '1962': "https://imgs.search.brave.com/8CP6PEvZN0xPfIdG-OI0APA4RwoSsTKPo205esE-4cY/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tZWRpYS5nZXR0eWltYWdlcy5jb20vaWQvODA3/NDk2NTUvcGhvdG8vZm9vdGJhbGwtMTd0/aC1qdW5lLTE5NjIt/c2FudGlhZ28tY2hp/bGUtd29ybGQtY3Vw/LWZpbmFscy1maW5hbC1icmF6aWwtMy12/LWN6ZWNob3Nsb3Zh/a2lhLTEuanBnP3M9/NjEyeDYxMiZ3PTAm/az0yMCZjPUVQeTkx/ZkRTN3FWUGl6ckll/VkZzaWFSNUtDUHBo/X29xdzlZcG8tT3dn/WjQ9",
+  '1966': "https://imgs.search.brave.com/wgLzwHpVwdG3JOGFDg1zS_uv_cncsiauXkDbwdVIP8w/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/c2l4dGllc2NpdHku/bmV0L1dlbWJsZXkv/NjZ0ZWFtLmpwZw",
+  '1970': "https://imgs.search.brave.com/sLmk69niS4LQIvPlsH3Sc5kzWMV6OhIyOM9RzazSIVg/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9wcmV2/aWV3LnJlZGQuaXQv/MTk3MHMtd29ybGQt/Y3VwLWFsbC1zdGFycy0xMS10ZWFtLWZv/cm1hdGlvbi00LTMt/My12MC1hdThrNXRz/ZTZkYmYxLmpwZWc_/d2lkdGg9NjQwJmNy/b3A9c21hcnQmYXV0/bz13ZWJwJnM9ZTAz/NWYxYjFmN2Q2YmMy/OGFmYjQ4YWNmM2Q0/YzExNzliNjUzNzdm/Mg",
+  '1974': "https://imgs.search.brave.com/mYRA5uZJB1mxS-5HndiAe4s8mfqjzxPiNohQ2RK7HVM/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWcu/cGljdHVyZWFsbGlh/bmNlLnNvZGF0ZWNo/LmNvbS9TQ0tBL3B1/YmxpYy8xMzAyMDU1/LmpwZw",
+  '1978': "https://imgs.search.brave.com/jbIdIOyc7FBVHarjiIU7TseFHpeZylNTks_GGHRbww0/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWcu/b2x5bXBpY3MuY29t/L2ltYWdlcy9pbWFn/ZS9wcml2YXRlL3Rf/c18xNl85X2dfYXV0/by90X3NfdzE0NjAv/Zl9hdXRvL3ByaW1h/cnkvZm5tb2t2dTB6/cmdyZHdqbGp4dXc", 
+  '1982': "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTdaxRCJ0ZeYC_fSrjOJ-RE6qOmvW2NUQ18lAFaPcXczg&s=10",
+  '1986': "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQD_fR4ww7MNgRzgDcc2xrK_UTEsKlIN5tL44gGPZ-QhRp6nU0cuLeHipA&s=10",
+  '1990': "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQxe7B0fP3LN0dRTPf5unp5Vk_r_iDHCTRWR3WZsx-cqQ&s=10",
+  '1994': "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRaMNFgmK-hBdnhdo6q-CuB3SiLXXiwAjFsRlbGuMbD8g&s=10",
+  '1998': "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCxIyU1qnixJ_9q204V00mgc2y-_FIQpVVNa4XTuE_ayNNRHYp0Fq6qqc&s=10",
+  '2002': "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9htIR7PsB96O34IrNA3YpWstzUpDsMhT31sxUH2NSDFh5BSm6q_tX45U&s=10",
+  '2006': "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTc27WBqVm3BfxB6hcCUFsOe9VdDWvBCj32f8_pevE3fGIfqSjbuXrZnI_C&s=10",
+  '2010': "https://static01.nyt.com/images/2010/07/12/sports/soccer/12soccerA1/12soccerA1-articleLarge.jpg?quality=75&auto=webp&disable=upscale",
+  '2014': "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6OtVy4AJN5ZY7n5m3EuLx_0duCVr-II1df_PLOB5r5CvRQYsAXDtipJ2m&s=10",
+  '2018': "https://images.mlssoccer.com/image/private/t_editorial_landscape_12_desktop/mls-lag-prd/jua6trkfwsccfydfm02f.jpg",
+  '2022': "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMEQDjSBXL_LvhWR5SFCp-9AGuAv2iETnEZAxlitSIhto4vjZb7m-jKL0&s=10",
+  '2026': "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRpsqkC-OuqB8vowZ_HL5_Ji5sBzmWrewmyEgXz4HVWtQy_gk9rCpQMLpY&s=10",
+};
 
 const localFallbackMap = {
   '1930': img1930,
   '1934': img1934,
   '1938': img1938,
   '1950': img1950,
-  '1954': img1934,
+  '1954': img1950,
   '1958': img1958,
+  '1962': img1958,
+  '1982': img1982,
 }
 
 // Curated high quality football team match & celebration photos
